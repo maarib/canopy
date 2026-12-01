@@ -8,6 +8,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Version | Date | What's in it |
 |---|---|---|
+| Unreleased | — | Workflows on the Node 24 versions of checkout and setup-node ([#178](https://github.com/maarib/canopy/pull/178)) |
 | [v1.5.9](https://github.com/maarib/canopy/releases/tag/v1.5.9) | 2026-11-11 | README: badges for version, CI, deploy and stack ([#176](https://github.com/maarib/canopy/pull/176)); Accessibility: readable orange text, menu structure, a steadier check ([#175](https://github.com/maarib/canopy/pull/175)); Places opens on carousels of picks from each category ([#174](https://github.com/maarib/canopy/pull/174)); Parks: Show filter removed, Sort at the right ([#173](https://github.com/maarib/canopy/pull/173)) |
 | [v1.5.8](https://github.com/maarib/canopy/releases/tag/v1.5.8) | 2026-11-04 | Accessibility pass ([#164](https://github.com/maarib/canopy/pull/164)); tree icon stems, veins and layer order ([#165](https://github.com/maarib/canopy/pull/165)); a faster first load ([#167](https://github.com/maarib/canopy/pull/167)); the cover map let go when idle, and a lighter bottom sheet ([#168](https://github.com/maarib/canopy/pull/168)); repeat visits load from the device ([#169](https://github.com/maarib/canopy/pull/169)); list rows as real links ([#170](https://github.com/maarib/canopy/pull/170)); `App.tsx` split up ([#171](https://github.com/maarib/canopy/pull/171)) |
 | [v1.5.7](https://github.com/maarib/canopy/releases/tag/v1.5.7) | 2026-10-17 | Detail pages: sections in tabs, descriptions under the links ([#161](https://github.com/maarib/canopy/pull/161)); faster start and a lighter Parks list ([#162](https://github.com/maarib/canopy/pull/162)) |
@@ -28,6 +29,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-01 | [Workflows: Node 24 actions](#2026-12-01-workflows-node-24-actions) | [#178](https://github.com/maarib/canopy/pull/178) |
 | 2026-11-11 | [README: badges](#2026-11-11-readme-badges) | [#176](https://github.com/maarib/canopy/pull/176) |
 | 2026-11-06 | [Accessibility: orange text, menus and a steadier check](#2026-11-06-accessibility-orange-text-menus-and-a-steadier-check) | [#175](https://github.com/maarib/canopy/pull/175) |
 | 2026-11-05 | [Places: picks from each category](#2026-11-05-places-picks-from-each-category) | [#174](https://github.com/maarib/canopy/pull/174) |
@@ -94,6 +96,16 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 | 2026-09-30 | [Initial scaffold and research](#2026-09-30-initial-scaffold-and-research) | `6d75d8e` |
 
 ---
+
+## Unreleased
+
+### 2026-12-01 · Workflows: Node 24 actions
+
+**Ref:** [#178](https://github.com/maarib/canopy/pull/178)
+
+**Before.** All nine workflows used `actions/checkout@v4` and `actions/setup-node@v4`, which target Node 20. GitHub is retiring Node 20 for actions, so every run warned and ran them on Node 24 in its place.
+
+**After.** They use `actions/checkout@v7` and `actions/setup-node@v7`, which target Node 24. Workflows that already cache npm keep doing so; the others still don't cache, since `package.json` has no `packageManager` field. The Node version used for builds and data scripts is unchanged (24).
 
 ## v1.5.9
 
