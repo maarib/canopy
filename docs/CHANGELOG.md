@@ -8,6 +8,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Version | Date | What's in it |
 |---|---|---|
+| Unreleased | — | Nearby stops data: falls back to other Overpass servers ([#180](https://github.com/maarib/canopy/pull/180)) |
 | [v1.5.10](https://github.com/maarib/canopy/releases/tag/v1.5.10) | 2026-12-01 | Workflows on the Node 24 versions of checkout and setup-node ([#178](https://github.com/maarib/canopy/pull/178)) |
 | [v1.5.9](https://github.com/maarib/canopy/releases/tag/v1.5.9) | 2026-11-11 | README: badges for version, CI, deploy and stack ([#176](https://github.com/maarib/canopy/pull/176)); Accessibility: readable orange text, menu structure, a steadier check ([#175](https://github.com/maarib/canopy/pull/175)); Places opens on carousels of picks from each category ([#174](https://github.com/maarib/canopy/pull/174)); Parks: Show filter removed, Sort at the right ([#173](https://github.com/maarib/canopy/pull/173)) |
 | [v1.5.8](https://github.com/maarib/canopy/releases/tag/v1.5.8) | 2026-11-04 | Accessibility pass ([#164](https://github.com/maarib/canopy/pull/164)); tree icon stems, veins and layer order ([#165](https://github.com/maarib/canopy/pull/165)); a faster first load ([#167](https://github.com/maarib/canopy/pull/167)); the cover map let go when idle, and a lighter bottom sheet ([#168](https://github.com/maarib/canopy/pull/168)); repeat visits load from the device ([#169](https://github.com/maarib/canopy/pull/169)); list rows as real links ([#170](https://github.com/maarib/canopy/pull/170)); `App.tsx` split up ([#171](https://github.com/maarib/canopy/pull/171)) |
@@ -29,6 +30,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-03 | [Nearby stops data: Overpass fallback](#2026-12-03-nearby-stops-data-overpass-fallback) | [#180](https://github.com/maarib/canopy/pull/180) |
 | 2026-12-01 | [Workflows: Node 24 actions](#2026-12-01-workflows-node-24-actions) | [#178](https://github.com/maarib/canopy/pull/178) |
 | 2026-11-11 | [README: badges](#2026-11-11-readme-badges) | [#176](https://github.com/maarib/canopy/pull/176) |
 | 2026-11-06 | [Accessibility: orange text, menus and a steadier check](#2026-11-06-accessibility-orange-text-menus-and-a-steadier-check) | [#175](https://github.com/maarib/canopy/pull/175) |
@@ -96,6 +98,16 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 | 2026-09-30 | [Initial scaffold and research](#2026-09-30-initial-scaffold-and-research) | `6d75d8e` |
 
 ---
+
+## Unreleased
+
+### 2026-12-03 · Nearby stops data: Overpass fallback
+
+**Ref:** [#180](https://github.com/maarib/canopy/pull/180)
+
+**Before.** The monthly nearby stops job (groceries, places to eat, gas and outfitters near parks, trails and places) asked only overpass-api.de for OpenStreetMap data. On 2026-12-03 that server refused connections for the whole five minutes of retries, so the job failed and the site kept the previous month's stops.
+
+**After.** The job tries the same three Overpass servers as the explore data job (overpass-api.de, overpass.private.coffee, maps.mail.ru) in turn, up to three rounds with a pause between rounds. A server that answers with an HTML error page in place of data counts as a failure and the next one is tried. Each failure is logged with the server's name.
 
 ## v1.5.10
 
