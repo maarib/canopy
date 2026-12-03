@@ -8,6 +8,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Version | Date | What's in it |
 |---|---|---|
+| Unreleased | — | Nearby stops data: longer waits when every server is busy ([#182](https://github.com/maarib/canopy/pull/182)) |
 | [v1.5.11](https://github.com/maarib/canopy/releases/tag/v1.5.11) | 2026-12-03 | Nearby stops data: falls back to other Overpass servers ([#180](https://github.com/maarib/canopy/pull/180)) |
 | [v1.5.10](https://github.com/maarib/canopy/releases/tag/v1.5.10) | 2026-12-01 | Workflows on the Node 24 versions of checkout and setup-node ([#178](https://github.com/maarib/canopy/pull/178)) |
 | [v1.5.9](https://github.com/maarib/canopy/releases/tag/v1.5.9) | 2026-11-11 | README: badges for version, CI, deploy and stack ([#176](https://github.com/maarib/canopy/pull/176)); Accessibility: readable orange text, menu structure, a steadier check ([#175](https://github.com/maarib/canopy/pull/175)); Places opens on carousels of picks from each category ([#174](https://github.com/maarib/canopy/pull/174)); Parks: Show filter removed, Sort at the right ([#173](https://github.com/maarib/canopy/pull/173)) |
@@ -30,6 +31,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-03 | [Nearby stops data: longer waits](#2026-12-03-nearby-stops-data-longer-waits) | [#182](https://github.com/maarib/canopy/pull/182) |
 | 2026-12-03 | [Nearby stops data: Overpass fallback](#2026-12-03-nearby-stops-data-overpass-fallback) | [#180](https://github.com/maarib/canopy/pull/180) |
 | 2026-12-01 | [Workflows: Node 24 actions](#2026-12-01-workflows-node-24-actions) | [#178](https://github.com/maarib/canopy/pull/178) |
 | 2026-11-11 | [README: badges](#2026-11-11-readme-badges) | [#176](https://github.com/maarib/canopy/pull/176) |
@@ -98,6 +100,19 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 | 2026-09-30 | [Initial scaffold and research](#2026-09-30-initial-scaffold-and-research) | `6d75d8e` |
 
 ---
+
+## Unreleased
+
+### 2026-12-03 · Nearby stops data: longer waits
+
+**Ref:** [#182](https://github.com/maarib/canopy/pull/182)
+
+**Before.** The nearby stops job tried its three Overpass servers for three rounds, pausing 30 s and then 60 s between rounds. On 2026-12-03 a manual run fetched groceries, places to eat, gas and alcohol, then failed on outfitters: all three servers were at capacity or timing out (502 and 504) for every round. The log named each failure but not which server finally answered.
+
+**After.**
+- **Five rounds:** pauses of 1, 2, 3 and then 4 minutes between rounds, up to 10 minutes of waiting per request.
+- **Time limit:** the workflow's limit goes from 30 to 60 minutes to leave room for those waits.
+- **Logging:** the log says when every server failed and how long the job is waiting, and which server answered whenever it wasn't the first server on the first try.
 
 ## v1.5.11
 

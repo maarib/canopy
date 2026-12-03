@@ -50,9 +50,13 @@ const round = (n) => Math.round(n * 1e5) / 1e5
 const RAD = Math.PI / 180
 const km = (aLat, aLng, bLat, bLng) => 6371 * Math.hypot((bLng - aLng) * RAD * Math.cos(((aLat + bLat) / 2) * RAD), (bLat - aLat) * RAD)
 
+// On a busy day every server can be at capacity for several minutes, so wait longer each round.
+const ROUNDS = 5
+const PAUSE = 60_000 // 1, 2, 3, then 4 minutes between rounds
+
 async function overpass(query) {
   let last
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= ROUNDS; attempt++) {
     for (const endpoint of OVERPASS) {
       const host = new URL(endpoint).host
       try {
@@ -72,13 +76,17 @@ async function overpass(query) {
         }
         // A request that ran out of time or memory still answers 200, with part of the data.
         if (json.remark) throw new Error(`Overpass: ${json.remark}`)
+        if (attempt > 1 || endpoint !== OVERPASS[0]) console.log(`  answered by ${host} (round ${attempt})`)
         return json.elements
       } catch (err) {
         last = err
         console.warn(`  overpass error from ${host}: ${err.message}${err.cause?.code ? ` (${err.cause.code})` : ''}`)
       }
     }
-    if (attempt < 3) await new Promise((r) => setTimeout(r, 30_000 * attempt))
+    if (attempt < ROUNDS) {
+      console.warn(`  every server failed; waiting ${attempt} min before round ${attempt + 1} of ${ROUNDS}`)
+      await new Promise((r) => setTimeout(r, PAUSE * attempt))
+    }
   }
   throw last
 }
