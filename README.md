@@ -191,7 +191,7 @@ docs/                  PRD, technical plan, Explore design, change log
 
 ## What's next
 
-The next releases (v1.5.12 onward) are planned in [docs/PRD.md §11](docs/PRD.md#11-release-plan) and tracked by the [`next`](https://github.com/maarib/canopy/issues?q=is%3Aissue+is%3Aopen+label%3Anext) label: more of Ontario's trails and places, ranked "best right now" lists, accessibility follow-ups and Québec's color reports.
+The next releases (v1.5.13 onward) are planned in [docs/PRD.md §11](docs/PRD.md#11-release-plan) and tracked by the [`next`](https://github.com/maarib/canopy/issues?q=is%3Aissue+is%3Aopen+label%3Anext) label: more of Ontario's trails and places, ranked "best right now" lists, accessibility follow-ups and Québec's color reports.
 
 ## Releases
 
@@ -199,6 +199,7 @@ Each release is a git tag and a [GitHub Release](https://github.com/maarib/canop
 
 | Version | What's in it |
 |---|---|
+| [v1.5.12](https://github.com/maarib/canopy/releases/tag/v1.5.12) | The nearby stops data job waits longer when every server is busy, and moves on when one answers with too little |
 | [v1.5.11](https://github.com/maarib/canopy/releases/tag/v1.5.11) | The nearby stops data job falls back to other OpenStreetMap servers when one is down |
 | [v1.5.10](https://github.com/maarib/canopy/releases/tag/v1.5.10) | Workflows on the Node 24 versions of GitHub's checkout and setup-node actions |
 | [v1.5.9](https://github.com/maarib/canopy/releases/tag/v1.5.9) | Places opens on picks from each category, a simpler Parks filter row, readable orange text and a wider accessibility check, and badges on this README |
