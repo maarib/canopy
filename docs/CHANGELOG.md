@@ -8,7 +8,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Version | Date | What's in it |
 |---|---|---|
-| Unreleased | — | Nearby stops data: longer waits when every server is busy ([#182](https://github.com/maarib/canopy/pull/182)) |
+| Unreleased | — | Nearby stops data: a short answer from one server moves on to the next ([#183](https://github.com/maarib/canopy/pull/183)); Nearby stops data: longer waits when every server is busy ([#182](https://github.com/maarib/canopy/pull/182)) |
 | [v1.5.11](https://github.com/maarib/canopy/releases/tag/v1.5.11) | 2026-12-03 | Nearby stops data: falls back to other Overpass servers ([#180](https://github.com/maarib/canopy/pull/180)) |
 | [v1.5.10](https://github.com/maarib/canopy/releases/tag/v1.5.10) | 2026-12-01 | Workflows on the Node 24 versions of checkout and setup-node ([#178](https://github.com/maarib/canopy/pull/178)) |
 | [v1.5.9](https://github.com/maarib/canopy/releases/tag/v1.5.9) | 2026-11-11 | README: badges for version, CI, deploy and stack ([#176](https://github.com/maarib/canopy/pull/176)); Accessibility: readable orange text, menu structure, a steadier check ([#175](https://github.com/maarib/canopy/pull/175)); Places opens on carousels of picks from each category ([#174](https://github.com/maarib/canopy/pull/174)); Parks: Show filter removed, Sort at the right ([#173](https://github.com/maarib/canopy/pull/173)) |
@@ -31,6 +31,7 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 
 | Date | Change | Ref |
 |---|---|---|
+| 2026-12-03 | [Nearby stops data: short answers retried](#2026-12-03-nearby-stops-data-short-answers-retried) | [#183](https://github.com/maarib/canopy/pull/183) |
 | 2026-12-03 | [Nearby stops data: longer waits](#2026-12-03-nearby-stops-data-longer-waits) | [#182](https://github.com/maarib/canopy/pull/182) |
 | 2026-12-03 | [Nearby stops data: Overpass fallback](#2026-12-03-nearby-stops-data-overpass-fallback) | [#180](https://github.com/maarib/canopy/pull/180) |
 | 2026-12-01 | [Workflows: Node 24 actions](#2026-12-01-workflows-node-24-actions) | [#178](https://github.com/maarib/canopy/pull/178) |
@@ -102,6 +103,14 @@ Each release is a git tag and a GitHub Release. The live site is always the late
 ---
 
 ## Unreleased
+
+### 2026-12-03 · Nearby stops data: short answers retried
+
+**Ref:** [#183](https://github.com/maarib/canopy/pull/183)
+
+**Before.** The job accepted any well-formed answer from an Overpass server and checked the count of each kind of stop only afterwards. On 2026-12-03 overpass.private.coffee, apparently still loading its database, returned 392 gas stations where the previous month had 3,492. The count check stopped the job before it wrote anything, so the data stayed safe, but the run ended there without trying the other servers.
+
+**After.** The minimum for each kind (4,000 groceries, 20,000 places to eat, 2,500 gas, 800 alcohol, 80 outfitters) is checked against each server's answer. An answer below it counts as that server failing, and the next server is tried. The query for towns gets a minimum of 1,500 (Ontario has about 1,860 named settlements). The check after de-duplicating is unchanged.
 
 ### 2026-12-03 · Nearby stops data: longer waits
 

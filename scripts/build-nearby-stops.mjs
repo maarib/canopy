@@ -28,6 +28,8 @@ const KINDS = {
 
 /** Fewer named stops than this across Ontario means the answer was cut short; nothing is written. */
 const AT_LEAST = { groceries: 4000, eat: 20000, gas: 2500, alcohol: 800, outfitter: 80 }
+// Ontario has about 1,860 named cities, towns, villages and hamlets (2026-12).
+const TOWNS_AT_LEAST = 1500
 
 // These three match NearbyStops.tsx: a page shows up to SHOWN of a kind within REACH_KM, or
 // failing that the single closest within FAR_KM. KEPT leaves a spare for each.
@@ -54,7 +56,9 @@ const km = (aLat, aLng, bLat, bLng) => 6371 * Math.hypot((bLng - aLng) * RAD * M
 const ROUNDS = 5
 const PAUSE = 60_000 // 1, 2, 3, then 4 minutes between rounds
 
-async function overpass(query) {
+// A server still loading its database can answer with far too little, so an answer with fewer than
+// `atLeast` elements counts as a failure and the next server is tried.
+async function overpass(query, atLeast = 0) {
   let last
   for (let attempt = 1; attempt <= ROUNDS; attempt++) {
     for (const endpoint of OVERPASS) {
@@ -76,6 +80,7 @@ async function overpass(query) {
         }
         // A request that ran out of time or memory still answers 200, with part of the data.
         if (json.remark) throw new Error(`Overpass: ${json.remark}`)
+        if (json.elements.length < atLeast) throw new Error(`only ${json.elements.length} elements came back; expected at least ${atLeast}`)
         if (attempt > 1 || endpoint !== OVERPASS[0]) console.log(`  answered by ${host} (round ${attempt})`)
         return json.elements
       } catch (err) {
@@ -96,7 +101,7 @@ const tagFilters = (tags) => Object.keys(tags).map((t) => `nwr[${t.replace('=', 
 // 1. Every named stop in Ontario, one request per kind (places to eat are by far the largest).
 const stops = []
 for (const [kind, tags] of Object.entries(KINDS)) {
-  const elements = await overpass(`[out:json][timeout:300];${ONTARIO}(${tagFilters(tags)});out center tags;`)
+  const elements = await overpass(`[out:json][timeout:300];${ONTARIO}(${tagFilters(tags)});out center tags;`, AT_LEAST[kind])
   const seen = []
   for (const e of elements) {
     const lat = e.lat ?? e.center?.lat
@@ -141,7 +146,7 @@ for (const [lat, lng] of anchors) {
 }
 
 // 4. Name the town each kept stop is in: the nearest settlement, larger ones reaching further.
-const towns = (await overpass(`[out:json][timeout:300];${ONTARIO}node[place~"^(city|town|village|hamlet)$"][name](area.on);out;`)).map((e) => ({
+const towns = (await overpass(`[out:json][timeout:300];${ONTARIO}node[place~"^(city|town|village|hamlet)$"][name](area.on);out;`, TOWNS_AT_LEAST)).map((e) => ({
   name: TOWN_NAMES[e.tags.name] ?? e.tags.name,
   lat: e.lat,
   lng: e.lon,
