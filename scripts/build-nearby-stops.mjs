@@ -7,7 +7,12 @@
 
 import { readFile, writeFile } from 'node:fs/promises'
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter'
+// The public Overpass servers are often busy or down; try each in turn.
+const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+]
 const OUT = new URL('../public/data/nearby-stops.json', import.meta.url)
 const UA = 'CanopyFallColors/0.1 (+https://github.com/maarib/canopy)'
 const ONTARIO = 'area["ISO3166-2"="CA-ON"]->.on;'
@@ -47,23 +52,33 @@ const km = (aLat, aLng, bLat, bLng) => 6371 * Math.hypot((bLng - aLng) * RAD * M
 
 async function overpass(query) {
   let last
-  for (let attempt = 0; attempt < 6; attempt++) {
-    try {
-      const res = await fetch(OVERPASS, {
-        method: 'POST',
-        headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(400_000),
-      })
-      if (!res.ok) throw new Error(`Overpass responded ${res.status}`)
-      const json = await res.json()
-      // A request that ran out of time or memory still answers 200, with part of the data.
-      if (json.remark) throw new Error(`Overpass: ${json.remark}`)
-      return json.elements
-    } catch (err) {
-      last = err
-      await new Promise((r) => setTimeout(r, 15_000 * (attempt + 1)))
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    for (const endpoint of OVERPASS) {
+      const host = new URL(endpoint).host
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `data=${encodeURIComponent(query)}`,
+          signal: AbortSignal.timeout(400_000),
+        })
+        if (!res.ok) throw new Error(`Overpass responded ${res.status}`)
+        // A server whose database is down can answer 200 with an HTML error page.
+        let json
+        try {
+          json = JSON.parse(await res.text())
+        } catch {
+          throw new Error('answered with an error page, not data')
+        }
+        // A request that ran out of time or memory still answers 200, with part of the data.
+        if (json.remark) throw new Error(`Overpass: ${json.remark}`)
+        return json.elements
+      } catch (err) {
+        last = err
+        console.warn(`  overpass error from ${host}: ${err.message}${err.cause?.code ? ` (${err.cause.code})` : ''}`)
+      }
     }
+    if (attempt < 3) await new Promise((r) => setTimeout(r, 30_000 * attempt))
   }
   throw last
 }
