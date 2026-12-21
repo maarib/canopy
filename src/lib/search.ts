@@ -23,13 +23,16 @@ export function resultPath(r: SearchResult): string | null {
   return null
 }
 
-/** Lowercase, strip accents (Québec → quebec) and punctuation. */
+/**
+ * Lowercase, strip accents (Québec → quebec) and punctuation, one space between words
+ * (Lake St. Peter → lake st peter, so "lake st peter" finds it).
+ */
 export const normalize = (s: string) =>
   s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 
 /** 3 = label starts with query, 2 = a word starts with it, 1 = contains it, 0 = no match. */
